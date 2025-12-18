@@ -10,7 +10,7 @@ import prisma from "../db.server";
 
 // Loader to fetch existing settings
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const { session } = await authenticate.admin(request);
+  const { session, admin } = await authenticate.admin(request);
   
   const settings = await prisma.appSettings.findUnique({
     where: { shop: session.shop },
@@ -38,7 +38,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
 // Action to save settings
 export const action = async ({ request }: ActionFunctionArgs) => {
-  const { session } = await authenticate.admin(request);
+  const { session, admin } = await authenticate.admin(request);
   const formData = await request.formData();
   
   const settings = {
@@ -57,6 +57,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     submitFontColor: formData.get("submitFontColor") as string,
   };
 
+  // Save to database
   await prisma.appSettings.upsert({
     where: { shop: session.shop },
     update: settings,
